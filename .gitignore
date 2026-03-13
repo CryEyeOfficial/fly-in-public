@@ -1,0 +1,7 @@
+__pycache__/
+.python-version
+.venv
+.env
+output.txt
+.vscode/
+.mypy_cache/
