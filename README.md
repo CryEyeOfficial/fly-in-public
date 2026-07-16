@@ -46,6 +46,7 @@ uv run python3 main.py [path_to_map] [optional_args]
 | `-s` | `<path>` | Path to a solution file to replay in the visualizer | — |
 | `-op` | `<path>` | Path and name for the output solution file to save | `output.txt` |
 | `-r` | `<int>` | Look-ahead recursion depth for restricted zone entries (clamped to 0–10) | `0` |
+| `-sound` | - | Activates sound playback. | off |
 
 ### Makefile targets
 
@@ -161,7 +162,7 @@ Replay Speed controls are available in the main menu, aswell as sound controls.
 
 | Key | Action |
 |-----|--------|
-| `Home` | Open coach panel |
+| `Home` or `Insert` | Open coach panel |
 | `NUM1` | Open main menu (open by default on launch) |
 | `SPACE` | Toggle playback |
 | `RIGHT CLICK` | Drag to change view |
@@ -190,7 +191,7 @@ The UI was intentionally split into multiple focused modules (rendering, input h
 
 ### Known issues
 
-- **WSL2 audio crash** — music and coach voicelines playing simultaneously can eventually cause a crash due to WSL2 audio driver limitations. The program is stable on 42 school PCs where audio drivers are fully supported.
+- **WSL2 audio crash** — music and coach voicelines playing simultaneously can eventually cause a crash due to WSL2 audio driver limitations. The program is stable on 42 school PCs where audio drivers are fully supported. On WSL2, pyglet's raw `pulse` backend can deadlock the render thread against its own worker thread when swapping sounds rapidly; switching pyglet's audio driver to `openal` (see [sim.py](srcs/sim.py)) resolves this and is the recommended driver for sound playback under WSL2.
 
 ---
 

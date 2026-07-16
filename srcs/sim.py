@@ -11,7 +11,7 @@ warnings.filterwarnings("ignore")
 logging.getLogger("arcade").setLevel(logging.ERROR)
 logging.getLogger("pyglet").setLevel(logging.ERROR)
 os.environ.setdefault("ALSOFT_DRIVERS", "pulse")
-pyglet.options['audio'] = ('pulse', 'silent')
+pyglet.options['audio'] = ('openal', 'silent')
 
 
 def parse_args() -> argparse.Namespace:
@@ -34,6 +34,12 @@ def parse_args() -> argparse.Namespace:
     arg_parser.add_argument(
         "-pwarn", "--print_warnings",
         help="Print warning cases that occured",
+        action="store_true"
+    )
+    arg_parser.add_argument(
+        "-sound", "--activate_sound",
+        help=("Activate Sound (unstable on WSL2), "
+              "good audio drivers recommended"),
         action="store_true"
     )
     arg_parser.add_argument("-s", "--solution_file",
@@ -98,7 +104,8 @@ def run_sim() -> None:
                           warning_is_error=arg_config.warn_is_error)
     from .user_interface import visualize  # late import so the audio works
     try:
-        visualize(d_map_viz, turns, algo_viz, algo_move_count)
+        visualize(d_map_viz, turns, algo_viz, algo_move_count,
+                  sound=arg_config.activate_sound)
     except Exception as e:
         print(f"\033[31m[Error]\033[0m Occured "
               f"during Visualizer runtime -> {e}")

@@ -25,7 +25,8 @@ class UIOverlay(View):
 
     def __init__(self, dmap: DroneMap, m_width: int, m_height: int,
                  turns: list[list[str]], algo: Algorithm,
-                 assets: LoadedAssets, best_moves: int = -1) -> None:
+                 assets: LoadedAssets, best_moves: int = -1,
+                 sound: bool = False) -> None:
         """Class constructor for UIOverlay, UI Overlay handles non map drawing
         such as:
 
@@ -51,6 +52,7 @@ class UIOverlay(View):
             assets (LoadedAssets): Loaded assets that hold theme sprites.
             best_moves (int, optional): Turn count of Algo solution.
                                         Defaults to -1.
+            sound (bool, optional): Sound toggle. Defaults to False.
         """
         super().__init__()
         self.assets = assets
@@ -166,6 +168,9 @@ class UIOverlay(View):
         self._menu_pause: UILabel | None = None
         self.open_menu_panel()
 
+        # sound toggle
+        self.sound = sound
+
     @staticmethod
     def _vis(panel: UIBoxLayout | None,
              header: UIBoxLayout | None, visible: bool) -> None:
@@ -217,6 +222,8 @@ class UIOverlay(View):
             r (MediaPlayer | None): Returns `MediaPlayer` object
                                     playing the passed Sound.
         """
+        if not self.sound:
+            return
         splayer = arcade.play_sound(snd, volume=min(vol, 1.0))  # max 1.0
         if splayer:
             splayer.pitch = min(pitch, 5.0)  # safety max 5.0
@@ -270,7 +277,7 @@ class UIOverlay(View):
                 self.renderer.do_move()
             else:
                 self.renderer.paused = True
-        elif symbol == arcade.key.HOME:
+        elif symbol in (arcade.key.INSERT, arcade.key.HOME):
             self.coach_visible = not self.coach_visible  # simple toggle
             if self.coach_visible:
                 self.open_coach_panel()
@@ -982,7 +989,7 @@ class UIOverlay(View):
         panel.add(pl)
         panel.add(self.builder.label("Space to Pause / Start",
                                      text_color=color.BLACK, font_size=12))
-        panel.add(self.builder.label("Home to toggle Coach",
+        panel.add(self.builder.label("Home or Insert to toggle Coach",
                                      text_color=color.BLACK, font_size=12))
         panel.add(self.builder.label("Numpad 1 to open Menu",
                                      text_color=color.BLACK, font_size=12))
@@ -1003,7 +1010,8 @@ class UIOverlay(View):
 
 def visualize(dmap: DroneMap, turns: list[list[str]],
               algo: Algorithm, best_moves: int = -1,
-              theme: AssetTheme | None = None) -> None:
+              theme: AssetTheme | None = None,
+              sound: bool = False) -> None:
     """Visualizer for the Fly-In project, when called it will open
     an arcade window with a fun visual representation of the parsed map
     and algorithm solve animation. Cheat detection included ;-)
@@ -1020,8 +1028,9 @@ def visualize(dmap: DroneMap, turns: list[list[str]],
                                              the Visualizer.
                                              Defaults to standard theme
                                              if None.
+        sound (bool, optional): Sound toggle, defaults to false.
     """
-    w, h, scale = 1280, 720, 0.7
+    w, h, scale = 1280, 720, 0.9
     for m in get_monitors():
         if m.is_primary:
             w, h = m.width, m.height
@@ -1032,6 +1041,6 @@ def visualize(dmap: DroneMap, turns: list[list[str]],
     w, h = int(w * scale), int(h * scale)
     window = Window(w, h, WINDOW_TITLE)
     assets = LoadedAssets(theme or AssetTheme())
-    game = UIOverlay(dmap, w, h, turns, algo, assets, best_moves)
+    game = UIOverlay(dmap, w, h, turns, algo, assets, best_moves, sound)
     window.show_view(game)
     arcade.run()
